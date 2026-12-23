@@ -1,0 +1,726 @@
+/* --p is the distance from the eye to each wall, in pixels. Walls are 2p wide,
+   so at rest the wall ahead is drawn 1:1 and its text stays sharp. Every
+   position on a wall is a multiple of --p, measured from the 3D model. */
+
+.scroller {
+  --p: max(min(55.5vw, 100svh), 80svh);
+  --horizon: 64svh;
+  --ink: #2a0d0c;
+  --oxblood: #5e1013;
+  --oxblood-deep: #3d0616;
+  --pale: #f6e9d6;
+
+  height: 100svh;
+  overflow: auto hidden;
+  overscroll-behavior: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  background: #0c0908;
+  color: var(--ink);
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller ::selection {
+  background: var(--oxblood);
+  color: var(--pale);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  width: 300%;
+  height: 100%;
+}
+
+.stop {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 3);
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+.stop:nth-of-type(2) {
+  left: calc(100% / 3);
+}
+
+.stop:nth-of-type(3) {
+  left: calc(200% / 3);
+}
+
+.stage {
+  position: sticky;
+  left: 0;
+  width: calc(100% / 3);
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.defs {
+  position: absolute;
+}
+
+/* The room */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  perspective: var(--p);
+  perspective-origin: 50% var(--horizon);
+  transform-origin: 0 0;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.box,
+.settle {
+  position: absolute;
+  left: 50%;
+  top: var(--horizon);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.box {
+  --yaw: 0deg;
+  transform: translateZ(var(--p)) rotateY(var(--yaw));
+}
+
+.settle {
+  left: 0;
+  top: 0;
+  animation: settle 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* On arrival you are still turning to face the screen. */
+@keyframes settle {
+  from {
+    transform: rotateY(-16deg);
+  }
+}
+
+.wall {
+  position: absolute;
+  left: calc(var(--p) * -1);
+  top: calc(var(--p) * -1.1);
+  width: calc(var(--p) * 2);
+  height: calc(var(--p) * 1.9);
+  transform-origin: 50% calc(var(--p) * 1.1);
+  backface-visibility: hidden;
+  background-size: 100% 100%;
+}
+
+.wall > img {
+  user-select: none;
+}
+
+.front {
+  transform: translateZ(calc(var(--p) * -1 + 0.7px));
+}
+
+.left {
+  transform: rotateY(90deg) translateZ(calc(var(--p) * -1 + 0.7px));
+}
+
+.right {
+  transform: rotateY(-90deg) translateZ(calc(var(--p) * -1 + 0.7px));
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--p) * -1 + 0.7px));
+}
+
+/* Ahead: the choir screen */
+
+.screen {
+  position: absolute;
+  left: calc(var(--p) * 0.535);
+  top: calc(var(--p) * 0.925);
+  width: calc(var(--p) * 0.93);
+  height: calc(var(--p) * 0.33);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: space-evenly;
+  align-items: center;
+  column-gap: 40px;
+  transition: opacity 0.5s ease;
+}
+
+.name {
+  grid-column: 1 / -1;
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: calc(var(--p) * 0.268);
+  line-height: 0.72;
+  white-space: nowrap;
+  color: #6d211d;
+  mix-blend-mode: multiply;
+  filter: url(#cut);
+}
+
+.intro {
+  font-size: clamp(17px, calc(var(--p) * 0.0245), 26px);
+  line-height: 1.35;
+}
+
+.lead {
+  max-width: 20em;
+  margin-bottom: 0.15em;
+  font-size: clamp(20px, calc(var(--p) * 0.0343), 36px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.armLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.resume,
+.enter,
+.turn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.resume,
+.enter {
+  padding: 0 24px;
+  background: var(--oxblood);
+  color: var(--pale);
+  box-shadow:
+    inset 0 0 0 1px #c9924a,
+    0 3px 7px rgb(42 13 12 / 0.45);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.resume:hover,
+.enter:hover {
+  background: var(--oxblood-deep);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px #f3ae59,
+    0 1px 3px rgb(42 13 12 / 0.5);
+}
+
+.turn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.turn:hover {
+  color: var(--oxblood);
+  text-decoration-thickness: 2px;
+}
+
+.arrow {
+  flex: none;
+}
+
+/* The two ways to turn hang in the openings they lead to */
+
+.ways {
+  position: absolute;
+  /* Never wider than the wall itself, which ultrawide screens can outgrow. */
+  --reach: min(50vw - 32px, var(--p) - 32px);
+  left: calc(var(--p) - var(--reach));
+  top: calc(var(--p) * 1.19);
+  width: calc(var(--reach) * 2);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+/* Turned away: wide screens would still catch these at the edge. */
+.ways[inert] {
+  opacity: 0;
+}
+
+.ways .turn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: clamp(20px, calc(var(--p) * 0.029), 28px);
+  color: var(--pale);
+  text-shadow: 0 1px 6px rgb(12 9 8 / 0.8);
+  pointer-events: auto;
+}
+
+.ways .turn:last-child {
+  align-items: flex-end;
+}
+
+.ways .turn:hover {
+  color: #fff;
+}
+
+.ways .arrow {
+  transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ways .turn:first-child:hover .arrow {
+  translate: -6px 0;
+}
+
+.ways .turn:last-child:hover .arrow {
+  translate: 6px 0;
+}
+
+.scroller .ways .turn:focus-visible {
+  outline-color: #f3ae59;
+}
+
+.scroller :focus-visible {
+  outline: 3px solid var(--oxblood);
+  outline-offset: 4px;
+}
+
+.scroller .letter :focus-visible {
+  outline-color: #f3ae59;
+}
+
+/* The window: press it and the room goes dark around the glass */
+
+.window {
+  position: absolute;
+  left: calc(var(--p) * 0.9);
+  top: calc(var(--p) * 0.524);
+  width: calc(var(--p) * 0.2);
+  height: calc(var(--p) * 0.263);
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  background: none;
+  cursor: pointer;
+}
+
+.scroller .window:focus-visible {
+  outline-color: #f3ae59;
+}
+
+.dusk {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse calc(var(--p) * 0.36) calc(var(--p) * 0.36) at 50%
+      calc(var(--p) * 0.655),
+    transparent 30%,
+    rgb(8 5 9 / 0.9)
+  );
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.scroller[data-lit="true"] .dusk {
+  opacity: 1;
+}
+
+.scroller[data-lit="true"] :is(.screen, .ways) {
+  opacity: 0;
+}
+
+/* The bay past the pillar is left in shadow, lit only by its candle, so that the
+   labyrinth is there to be found. It brightens when the visitor steps up. */
+.alcove {
+  position: absolute;
+  left: calc(var(--p) * 1.36);
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: radial-gradient(
+    ellipse calc(var(--p) * 0.42) calc(var(--p) * 0.5) at 69%
+      calc(var(--p) * 1.25),
+    rgb(20 11 7 / 0.1),
+    rgb(20 11 7 / 0.4) 48%,
+    rgb(20 11 7 / 0.54)
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 32%);
+  transition: opacity 1.3s ease;
+  pointer-events: none;
+}
+
+.scroller[data-near] .alcove {
+  opacity: 0;
+}
+
+.verse {
+  position: absolute;
+  left: calc(var(--p) * 0.535);
+  top: calc(var(--p) * 0.925);
+  width: calc(var(--p) * 0.93);
+  height: calc(var(--p) * 0.33);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-size: clamp(27px, calc(var(--p) * 0.05), 52px);
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--pale);
+  pointer-events: none;
+}
+
+.ref {
+  font-size: 22px;
+  font-style: normal;
+}
+
+/* Left and right: the transepts. Crossing sets the height of the text and
+   --fit, and the text scrolls where it cannot all be shown. */
+
+.works,
+.about {
+  position: absolute;
+  top: max(var(--p) * 0.475, var(--p) * 1.1 - var(--horizon) + 76px);
+  overflow: hidden;
+  font-size: calc(var(--p) * 0.0215 * var(--fit, 1));
+  line-height: 1.32;
+  scrollbar-width: none;
+}
+
+.works[data-reading="true"],
+.about[data-reading="true"] {
+  top: calc(var(--p) * 0.475);
+  overflow-y: auto;
+  transition: top 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.works[data-reading="false"] {
+  overflow: visible;
+}
+
+.works .armLinks {
+  flex-wrap: nowrap;
+}
+
+.works[data-reading="true"] {
+  top: calc(var(--p) * 0.455);
+}
+
+/* Fades out at the foot when there is more to scroll to. */
+:is(.works, .about)[data-reading="true"][data-more="true"] {
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+
+.works {
+  left: calc(var(--p) * 0.69);
+  width: calc(var(--p) * 1.185);
+  height: calc(var(--p) * 0.325);
+}
+
+.about {
+  left: max(var(--p) * 0.14, var(--p) - 50vw + 32px);
+  width: calc(var(--p) * 1.3 - max(var(--p) * 0.14, var(--p) - 50vw + 32px));
+  height: calc(var(--p) * 0.76);
+}
+
+.leave {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.mini {
+  display: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.scroller[data-narrow] .mini {
+  display: block;
+}
+
+.scroller[data-near] {
+  overflow: hidden;
+}
+
+.scroller:is([data-near], [data-opened="true"]) .footer {
+  opacity: 0;
+}
+
+.hud:empty {
+  display: none;
+}
+
+.letter {
+  width: min(560px, 100vw - 32px);
+  max-height: calc(100svh - 32px);
+  padding: 28px 32px 16px;
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px #c9924a,
+    0 24px 60px rgb(0 0 0 / 0.6);
+  background: var(--stone-bg);
+  color: var(--text);
+}
+
+.letter::backdrop {
+  background: rgb(8 5 9 / 0.72);
+}
+
+.letter h2 {
+  margin-bottom: 18px;
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1;
+}
+
+.letter textarea {
+  height: 130px;
+}
+
+.letter .turn {
+  margin-top: 8px;
+  color: var(--text);
+}
+
+/* Over the room */
+
+.nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 14px 32px 44px;
+  background: linear-gradient(
+    rgb(10 7 6 / 0.9),
+    rgb(10 7 6 / 0.78) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-size: 22px;
+  color: var(--pale);
+  pointer-events: auto;
+}
+
+.nav a:last-child {
+  justify-self: end;
+}
+
+.nav a:hover,
+.nav a[data-facing] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.scroller .nav a:focus-visible {
+  outline-color: #f3ae59;
+}
+
+.footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 40px;
+  padding: 48px 32px 18px;
+  background: linear-gradient(transparent, rgb(10 7 6 / 0.82));
+  color: var(--pale);
+  font-size: 17px;
+  line-height: 1.3;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+/* Phones stand closer to the screen, and the actions move to the floor */
+
+@media (max-aspect-ratio: 4/5) {
+  .scroller {
+    --p: 90svh;
+    --horizon: 57svh;
+    --w: min(100vw - 40px, 560px);
+  }
+
+  .screen,
+  .verse {
+    left: calc(var(--p) - var(--w) / 2);
+    width: var(--w);
+  }
+
+  .screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .name {
+    font-size: calc(var(--w) * 0.285);
+  }
+
+  .intro {
+    font-size: clamp(18px, calc(var(--w) * 0.0445), 25px);
+  }
+
+  .lead {
+    font-size: 1.2em;
+    line-height: 1.25;
+  }
+
+  .resume {
+    position: absolute;
+    top: calc(var(--p) * 0.394);
+    left: 0;
+    width: 100%;
+    min-height: 56px;
+    font-size: 22px;
+  }
+
+  .ways {
+    left: calc(var(--p) - var(--w) / 2);
+    top: calc(var(--p) * 1.319 + 64px);
+    width: var(--w);
+  }
+
+  .ways .turn {
+    flex-direction: row;
+    align-items: center;
+    font-size: 21px;
+  }
+
+  .ways .turn:last-child {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+
+  .works,
+  .about {
+    left: calc(var(--p) - var(--w) / 2);
+    width: var(--w);
+    font-size: 18px;
+  }
+
+  .about .leave {
+    gap: 12px;
+  }
+
+  .about .leave .arrow {
+    display: none;
+  }
+
+  .armLinks {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+
+  .enter {
+    padding: 0 18px;
+  }
+
+  .nav {
+    padding: 8px 20px 40px;
+  }
+
+  .footer {
+    padding: 40px 20px 14px;
+    font-size: 15px;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+  .footer {
+    display: none;
+  }
+}
+
+/* When the openings are out of frame, the ways to turn move to the floor */
+
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4),
+  (min-aspect-ratio: 4/5) and (max-height: 560px) {
+  .ways {
+    --reach: calc(var(--p) * 0.42);
+    top: calc(var(--p) * 1.315);
+  }
+
+  .ways .turn {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    font-size: 20px;
+  }
+
+  .ways .turn:last-child {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+}
+
+/* Short, wide windows such as a phone on its side */
+
+@media (max-height: 560px) and (min-aspect-ratio: 4/5) {
+  .scroller {
+    --p: max(55.5vw, 620px);
+    /* Turning also tilts the view up, because the arms' text sits higher. */
+    --horizon: calc(52svh + var(--turned, 0) * 43svh);
+  }
+
+  .lead {
+    font-size: 1.15em;
+    max-width: none;
+  }
+
+  .nav {
+    padding: 0 32px 24px;
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle {
+    animation: none;
+  }
+
+  .dusk,
+  .alcove,
+  .screen,
+  .scene,
+  .works[data-reading="true"],
+  .about[data-reading="true"] {
+    transition: none;
+  }
+}
