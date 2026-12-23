@@ -121,6 +121,8 @@ export default function WallLabyrinth({
     (dx: number, dy: number) => {
       release();
       setWalking(false);
+      // At the center the doors are open; only starting over closes them.
+      if (position.current === LAST) return;
       const toward = (way: number) => {
         const from = points[position.current];
         const to = points[position.current + way];
@@ -143,8 +145,11 @@ export default function WallLabyrinth({
   /* Pulls the light along the path after the pointer. It only ever slides to a
      neighboring point, so it cannot jump a wall. */
   const pointer = useRef<[number, number]>([0, 0]);
+  const drawn = useRef<HTMLButtonElement>(null);
   const locate = (e: PointerEvent) => {
-    const box = e.currentTarget.getBoundingClientRect();
+    // Measured on the drawing itself: the area that can be pressed is wider.
+    const box = drawn.current?.getBoundingClientRect();
+    if (!box) return;
     pointer.current = [
       ((e.clientX - box.left) / box.width) * 54 - 27,
       ((e.clientY - box.top) / box.height) * 54 - 27,
@@ -269,6 +274,7 @@ export default function WallLabyrinth({
   return (
     <>
       <button
+        ref={drawn}
         type="button"
         className={styles.carving}
         aria-label="The labyrinth"
