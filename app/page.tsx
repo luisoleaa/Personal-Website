@@ -24,7 +24,7 @@ export default function HomePage() {
               <PlaqueButton href="/about" variant="secondary">
                 About me
               </PlaqueButton>
-              <PlaqueButton href="/Olea_Luis_Resume.pdf" variant="quiet" download>
+              <PlaqueButton href="/Olea Luis Resume.pdf" variant="quiet" download>
                 Download résumé
               </PlaqueButton>
             </div>
