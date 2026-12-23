@@ -1,0 +1,285 @@
+.carving {
+  position: absolute;
+  left: calc(var(--p) * 1.625);
+  top: calc(var(--p) * 0.87);
+  width: calc(var(--p) * 0.24);
+  height: calc(var(--p) * 0.24);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.carving svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rim {
+  fill: rgb(60 34 22 / 0.12);
+  stroke: rgb(52 28 18 / 0.6);
+  stroke-width: 0.5;
+}
+
+.groove,
+.lip,
+.trail {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.groove {
+  stroke: #452a1c;
+  stroke-width: 0.95;
+  transition: stroke 0.3s ease;
+}
+
+.chamber {
+  fill: #452a1c;
+  transition: fill 0.3s ease;
+}
+
+.carving:hover .chamber {
+  fill: #7a4312;
+}
+
+.lip {
+  stroke: rgb(255 238 212 / 0.5);
+  stroke-width: 0.95;
+}
+
+.carving:hover .groove {
+  stroke: #7a4312;
+}
+
+.trail {
+  stroke: #ffc561;
+  stroke-width: 0.5;
+}
+
+.walker {
+  fill: #fff3d6;
+  filter: drop-shadow(0 0 1px #ffb648);
+}
+
+.carving:focus-visible {
+  outline-color: #f3ae59 !important;
+}
+
+.pad {
+  display: grid;
+  grid-template: repeat(2, 48px) / repeat(3, 48px);
+  gap: 6px;
+}
+
+.pad button {
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px #c9924a;
+  text-decoration: none;
+  touch-action: none;
+}
+
+.pad [data-way="up"] {
+  grid-area: 1 / 2;
+}
+
+.pad [data-way="left"] {
+  grid-area: 2 / 1;
+}
+
+.pad [data-way="down"] {
+  grid-area: 2 / 2;
+}
+
+.pad [data-way="right"] {
+  grid-area: 2 / 3;
+}
+
+/* What the visitor drags the light across */
+.reach {
+  position: absolute;
+  left: calc(var(--p) * 1.6);
+  top: calc(var(--p) * 0.845);
+  width: calc(var(--p) * 0.29);
+  height: calc(var(--p) * 0.29);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.reach:active {
+  cursor: grabbing;
+}
+
+/* The doors. Closed, they are the same stone and carving as the wall behind
+   them, so nothing shows until they part. */
+.gate {
+  position: absolute;
+  left: calc(var(--p) * 1.625);
+  top: calc(var(--p) * 0.87);
+  width: calc(var(--p) * 0.24);
+  height: calc(var(--p) * 0.24);
+  perspective: calc(var(--p) * 0.7);
+  pointer-events: none;
+}
+
+.recess {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      rgb(255 214 140 / 0.62),
+      rgb(214 134 56 / 0.4) 48%,
+      rgb(48 20 8 / 0.82) 78%
+    ),
+    var(--stone) calc(var(--p) * -0.9) calc(var(--p) * -0.7) / calc(var(--p) * 2)
+      calc(var(--p) * 1.9);
+  box-shadow:
+    inset 0 calc(var(--p) * 0.008) calc(var(--p) * 0.018) rgb(12 4 2 / 0.95),
+    inset 0 0 calc(var(--p) * 0.012) rgb(12 4 2 / 0.9),
+    0 0 calc(var(--p) * 0.05) rgb(255 178 82 / 0.55);
+  opacity: 0;
+  transition: opacity 0.2s linear 2.2s;
+}
+
+/* Set at four times its size and scaled down, so that browsers with a minimum
+   text size leave it alone. */
+.recess p {
+  flex: none;
+  width: calc(var(--p) * 0.78);
+  margin: calc(var(--p) * -0.4);
+  scale: 0.25;
+  font-size: calc(var(--p) * 0.052);
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+  color: #2f0b08;
+  text-shadow:
+    0 calc(var(--p) * 0.002) 0 rgb(255 232 186 / 0.75),
+    0 calc(var(--p) * -0.0012) 0 rgb(20 4 2 / 0.7);
+}
+
+.recess span {
+  display: block;
+  margin-top: 0.35em;
+  font-style: italic;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  visibility: hidden;
+  transition:
+    transform 2.2s cubic-bezier(0.5, 0, 0.3, 1),
+    visibility 0s 2.2s;
+}
+
+.leaf[data-side="left"] {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+.leaf[data-side="right"] {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--stone) calc(var(--p) * var(--x)) calc(var(--p) * -0.87) /
+    calc(var(--p) * 2) calc(var(--p) * 1.9);
+}
+
+.leaf[data-side="left"] {
+  --x: -1.625;
+}
+
+.leaf[data-side="right"] {
+  --x: -1.745;
+}
+
+.leaf[data-side="left"] .face,
+.leaf[data-side="right"] .back {
+  border-radius: calc(var(--p) * 0.12) 0 0 calc(var(--p) * 0.12);
+}
+
+.leaf[data-side="right"] .face,
+.leaf[data-side="left"] .back {
+  border-radius: 0 calc(var(--p) * 0.12) calc(var(--p) * 0.12) 0;
+}
+
+.face > div {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+}
+
+.leaf[data-side="right"] .face > div {
+  left: -100%;
+}
+
+.face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  transform: rotateY(180deg);
+  box-shadow: inset 0 0 0 calc(var(--p) * 0.0025) rgb(60 32 18 / 0.7);
+  background-color: #b89a7c;
+  background-blend-mode: multiply;
+}
+
+.gate[data-open="true"] .recess {
+  opacity: 1;
+  transition-delay: 1s;
+}
+
+.gate[data-open="true"] .leaf {
+  visibility: visible;
+  transition:
+    transform 4.2s cubic-bezier(0.6, 0.02, 0.25, 1) 1.2s,
+    visibility 0s 0.9s;
+}
+
+.gate[data-open="true"] .leaf[data-side="left"] {
+  transform: rotateY(-116deg);
+}
+
+.gate[data-open="true"] .leaf[data-side="right"] {
+  transform: rotateY(116deg);
+}
+
+/* The verse is on the wall, so this copy is for screen readers. */
+.told {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .recess,
+  .gate[data-open="true"] :is(.leaf, .recess) {
+    transition: none;
+  }
+}
