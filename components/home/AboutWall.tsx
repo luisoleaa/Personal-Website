@@ -90,6 +90,10 @@ function useChips(active: boolean) {
     if (!active || !el || !wall || !ctx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const clear = () => {
+      el.width = 0;
+      el.height = 0;
+    };
     // Measured by offsets, because the wall may still be turning into view.
     const measure = () => {
       el.width = wall.offsetWidth;
@@ -156,10 +160,13 @@ function useChips(active: boolean) {
         ctx.fillRect(c.x, c.y, c.r * 2, c.r * 1.4);
       }
       if (t < end || chips.length) frame = requestAnimationFrame(tick);
-      else ctx.clearRect(0, 0, el.width, el.height);
+      else clear();
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      clear();
+    };
   }, [active]);
 
   return canvas;

@@ -10,29 +10,50 @@ export type Room = {
   marks: Mark[];
 };
 
+/* Each source fails on its own, so that one being down never stops the others
+   from refreshing. These are the last good answers. */
+let lastDays: boolean[] | undefined;
+let lastMarks: Mark[] = [];
+
 async function getCandles(): Promise<Room["candles"]> {
   try {
-    return { days: await getContributionDays(), live: true };
+    lastDays = await getContributionDays();
   } catch (error) {
-    // A failed refresh keeps the last good page. Without a token, or while
-    // building, there is no such page to keep.
-    if (
-      process.env.GITHUB_TOKEN &&
-      process.env.NODE_ENV === "production" &&
-      process.env.NEXT_PHASE !== "phase-production-build"
-    ) {
-      throw error;
-    }
-    return { days: sampleDays(), live: false };
+    if (process.env.GITHUB_TOKEN) console.error("[getRoom] candles:", error);
+  }
+  return lastDays
+    ? { days: lastDays, live: true }
+    : { days: sampleDays(), live: false };
+}
+
+async function getWallMarks(): Promise<Mark[]> {
+  try {
+    lastMarks = await getMarks();
+  } catch (error) {
+    console.error("[getRoom] marks:", error);
+  }
+  return lastMarks;
+}
+
+/* Without projects there is no page worth caching, so a failed refresh throws
+   and the last good page stays up. A build has no such page and goes ahead; the
+   first refresh fills the seats. */
+async function getSeated(): Promise<Project[]> {
+  try {
+    return await getProjects();
+  } catch (error) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw error;
+    console.error("[getRoom] projects:", error);
+    return [];
   }
 }
 
 /** Everything written on the walls. All three pages are the same room. */
 export async function getRoom(): Promise<Room> {
   const [projects, candles, marks] = await Promise.all([
-    getProjects(),
+    getSeated(),
     getCandles(),
-    getMarks(),
+    getWallMarks(),
   ]);
   return { projects, candles, marks };
 }
