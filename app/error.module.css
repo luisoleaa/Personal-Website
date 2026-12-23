@@ -1,0 +1,50 @@
+.dark {
+  min-height: 100svh;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(ellipse at 50% 40%, #2b1d13, #0c0908 65%);
+  color: #f6e9d6;
+  text-align: center;
+}
+
+.dark h1 {
+  margin: 0;
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: clamp(48px, 8vw, 96px);
+  line-height: 0.95;
+}
+
+.dark div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 28px;
+}
+
+.dark :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+.dark button {
+  padding: 0 24px;
+  background: #5e1013;
+  box-shadow: inset 0 0 0 1px #c9924a;
+  text-decoration: none;
+}
