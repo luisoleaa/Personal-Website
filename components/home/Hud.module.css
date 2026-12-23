@@ -19,6 +19,7 @@
   color: #f6e9d6;
   line-height: 1.4;
   animation: arrive 0.7s ease backwards 0.3s;
+  pointer-events: none; /* its empty parts lie over what is being looked at */
 }
 
 /* Centers what fits and lets the rest scroll from the top. */
@@ -30,6 +31,7 @@
 
 .hud > * {
   flex: none;
+  pointer-events: auto;
 }
 
 .hud h2 {
