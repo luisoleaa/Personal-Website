@@ -21,7 +21,7 @@ const LINKS = [
   {
     label: "Résumé",
     value: "PDF",
-    href: "/Olea_Luis_Resume.pdf",
+    href: "/Olea Luis Resume.pdf",
     download: true,
   },
 ];
