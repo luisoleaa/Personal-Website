@@ -7,11 +7,34 @@ import styles from "./ContactForm.module.css";
 
 const initialState: SendMessageState = { status: "idle" };
 
+// A request that never arrives must not take the page down with it.
+async function send(
+  previous: SendMessageState,
+  formData: FormData,
+): Promise<SendMessageState> {
+  try {
+    return await sendMessage(previous, formData);
+  } catch {
+    const typed = (key: string) => String(formData.get(key) ?? "");
+    return {
+      status: "error",
+      message: "That didn't go through. Check your connection and try again.",
+      typed: {
+        name: typed("name"),
+        email: typed("email"),
+        message: typed("message"),
+      },
+    };
+  }
+}
+
 export default function ContactForm() {
   const [state, formAction, pending] = useActionState(
-    sendMessage,
+    send,
     initialState,
   );
+
+  const typed = state.status === "error" ? state.typed : undefined;
 
   if (state.status === "success") {
     return (
@@ -29,6 +52,7 @@ export default function ContactForm() {
         <input
           id="cname"
           name="name"
+          defaultValue={typed?.name}
           type="text"
           autoComplete="name"
           required
@@ -40,6 +64,7 @@ export default function ContactForm() {
         <input
           id="cemail"
           name="email"
+          defaultValue={typed?.email}
           type="email"
           autoComplete="email"
           required
@@ -51,6 +76,7 @@ export default function ContactForm() {
         <textarea
           id="cmsg"
           name="message"
+          defaultValue={typed?.message}
           rows={6}
           required
           className={styles.input}
