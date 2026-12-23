@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { getProjects } from "@/lib/projects";
 
 export async function GET() {
-  const projects = await getProjects();
-  return NextResponse.json({ projects });
+  try {
+    return NextResponse.json({ projects: await getProjects() });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { error: "Projects are unavailable right now." },
+      { status: 503 },
+    );
+  }
 }

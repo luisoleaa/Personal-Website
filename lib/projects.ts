@@ -8,8 +8,8 @@ export async function getProjects(): Promise<Project[]> {
     .order("id", { ascending: true });
 
   if (error) {
-    console.error("[getProjects] Supabase error:", error);
-    return [];
+    // Thrown, so that a failed refresh keeps the last good page in the cache.
+    throw new Error(`[getProjects] Supabase error: ${error.message}`);
   }
 
   return data ?? [];
