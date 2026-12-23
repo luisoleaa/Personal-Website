@@ -69,11 +69,15 @@ export default function MarksWall({
   onEnter: () => void;
   onLeave: () => void;
 }) {
+  const [page, setPage] = useState(0);
   const [state, action, pending] = useActionState<LeaveMarkState, FormData>(
-    carve,
+    async (previous, formData) => {
+      const next = await carve(previous, formData);
+      if (next.status === "success") setPage(0); // where the new mark is
+      return next;
+    },
     { status: "idle" },
   );
-  const [page, setPage] = useState(0);
   const name = useRef<HTMLInputElement>(null);
 
   const mine = state.status === "success" ? state.mark : null;
