@@ -201,7 +201,6 @@ export function triptych(): CharKinds {
 // ---------------------------------------------------------------------------
 
 export const CANDLE_CLASSES: Record<string, string> = {
-  s: "c-s",
   k: "wick",
   off: "cup-off",
   on: "cup-on",
@@ -212,7 +211,7 @@ export const CANDLE_CLASSES: Record<string, string> = {
 
 /**
  * @param days  oldest first, length = perTier * tiers (default 84 = 12 weeks)
- * Each candle is 3 cells wide: flame row ('^' lit, '.' unlit wick), cup row '[_]', shelf row '='.
+ * Each candle is 3 cells wide: flame row ('^' lit, '.' unlit wick), cup row '[_]'.
  * Flames are split across three classes (f0/f1/f2) so they flicker out of sync.
  */
 export function candleRack(
@@ -228,8 +227,6 @@ export function candleRack(
       fk = new Array(W).fill("");
     const cup = new Array(W).fill(" "),
       ck = new Array(W).fill("");
-    const shelf = new Array(W).fill("="),
-      sk = new Array(W).fill("s");
     for (let i = 0; i < perTier; i++) {
       const day = t * perTier + i,
         x = i * 4,
@@ -241,8 +238,8 @@ export function candleRack(
       cup[x + 2] = "]";
       ck[x] = ck[x + 1] = ck[x + 2] = on ? "on" : "off";
     }
-    chars.push(flame, cup, shelf);
-    kinds.push(fk, ck, sk);
+    chars.push(flame, cup);
+    kinds.push(fk, ck);
   }
   return { chars, kinds };
 }
