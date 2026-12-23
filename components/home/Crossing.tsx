@@ -224,7 +224,8 @@ export default function Crossing({ projects, candles, marks }: Room) {
     const approach = (x: number, y: number, w: number, h: number) => {
       const s = Math.min(
         (tall ? vw * 0.94 : vw * 0.5) / (w * p),
-        (tall ? vh * 0.4 : vh - nav - 40) / (h * p),
+        // The text panel starts at 46% of a tall screen.
+        (tall ? vh * 0.46 - nav - 12 : vh - nav - 40) / (h * p),
         tall ? 9 : 2.8,
       );
       return look(
@@ -381,7 +382,13 @@ export default function Crossing({ projects, candles, marks }: Room) {
         }
       }
       e.preventDefault();
-      if (e.timeStamp < wheelLock || Math.abs(e.deltaY) < 8) return;
+      // What is left of a flick keeps the lock on, so that each turn takes a
+      // pause and a new gesture.
+      if (e.timeStamp < wheelLock) {
+        wheelLock = Math.max(wheelLock, e.timeStamp + 200);
+        return;
+      }
+      if (Math.abs(e.deltaY) < 8) return;
       wheelLock = e.timeStamp + TURN_MS + 150;
       turnTo(target.current + Math.sign(e.deltaY));
     };

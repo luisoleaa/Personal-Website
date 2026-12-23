@@ -299,6 +299,10 @@
   outline-offset: 4px;
 }
 
+.scroller .letter :focus-visible {
+  outline-color: #f3ae59;
+}
+
 /* The window: press it and the room goes dark around the glass */
 
 .window {
