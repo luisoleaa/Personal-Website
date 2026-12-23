@@ -1,0 +1,187 @@
+/* Sizes are in em so that --fit, set by Crossing, scales the whole
+   inscription until it fills the wall. */
+
+.text {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 3.2em;
+  align-items: start;
+  text-shadow: 0 1px 0 rgb(255 244 226 / 0.55);
+}
+
+.text p {
+  max-width: none;
+  text-wrap: pretty;
+}
+
+.text .title {
+  margin-bottom: 0.22em;
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: 5.6em;
+  line-height: 0.8;
+  color: #540f10;
+  text-shadow: none;
+  filter: url(#cut);
+}
+
+.text .creed {
+  font-size: 1.32em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.first {
+  position: relative;
+  margin-top: 0.8em;
+}
+
+.before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  text-shadow: none;
+}
+
+.text h3 {
+  margin: 0.62em 0 0.2em;
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: 2.1em;
+  line-height: 1;
+  color: #540f10;
+}
+
+.column > h3:first-child {
+  margin-top: 0;
+}
+
+.text h4 {
+  margin: 0.45em 0 0;
+  font-weight: 400;
+  font-size: 1.22em;
+  line-height: 1.2;
+  color: #380a0b;
+}
+
+.week {
+  display: grid;
+  gap: 0.1em;
+}
+
+.week > div {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+}
+
+.week dt {
+  font-style: italic;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3em;
+  margin-top: 0.3em;
+}
+
+.links :is(a, button) {
+  padding: 0.35em 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-shadow: inherit;
+  color: #380a0b;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.links :is(a, button):hover {
+  color: #3d0616;
+  text-decoration-thickness: 2px;
+}
+
+.end {
+  margin-top: 0.2em;
+  text-shadow: none;
+}
+
+.chips {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  max-height: 100%; /* never adds to what the wall can scroll */
+  pointer-events: none;
+}
+
+/* Lets the last line scroll clear of the fade at the foot. */
+[data-more="true"] > .text {
+  padding-bottom: 60px;
+}
+
+/* Carving */
+
+.carved {
+  visibility: hidden;
+}
+
+.cut {
+  display: inline-block;
+}
+
+[data-reading="true"] .carved {
+  visibility: visible;
+}
+
+[data-reading="true"] .cut {
+  animation: cut 420ms steps(7) calc(350ms + var(--i) * 100ms) backwards;
+}
+
+[data-reading="true"] .end {
+  animation: appear 0.6s ease 1.2s backwards;
+}
+
+[data-carved] .cut,
+[data-carved] .end {
+  animation: none !important;
+}
+
+@keyframes cut {
+  from {
+    clip-path: inset(-20% 105% -30% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .text {
+    grid-template-columns: 1fr;
+  }
+
+  .column + .column > h3:first-child {
+    margin-top: 0.7em;
+  }
+
+  .links :is(a, button) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading="true"] .cut,
+  [data-reading="true"] .end {
+    animation: none;
+  }
+}
